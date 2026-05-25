@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Sam Agri | Pioneers in Fresh Produce Excellence</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0d631b",
+                        secondary: "#7e1a12",
+                        surface: "#fefefe",
+                        "on-surface": "#1a1c18",
+                        "primary-container": "#9ef295",
+                        "secondary-container": "#ffdad5",
+                        "primary-fixed": "#83d57c",
+                        "surface-container-low": "#f4f4f0",
+                        "surface-container-lowest": "#ffffff"
+                    },
+                    fontFamily: {
+                        serif: ["Outfit", "sans-serif"],
+                        sans: ["Outfit", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInScale 0.8s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        #header-placeholder {
+            width: 100%;
+            height: 96px;
+        }
+        /* Ensure header is red on non-home pages */
+        body.page-red #site-header { background: #7e1a12 !important; box-shadow: 0 6px 18px rgba(0,0,0,0.12) !important; }
+
+        .font-serif {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* ── Global Presence map styles ── */
+        #gp-world-map {
+            display: block;
+        }
+
+        .gp-country {
+            transition: fill 0.5s ease, stroke 0.4s ease;
+            cursor: default;
+        }
+
+        .gp-country.highlighted {
+            filter: drop-shadow(0 0 8px #9ef295);
+        }
+
+        #gp-dest-name,
+        #gp-dest-desc {
+            transition: opacity 0.3s ease;
+        }
+
+        @keyframes gpPulse {
+            0% {
+                r: 8;
+                opacity: 0.6;
+            }
+
+            100% {
+                r: 22;
+                opacity: 0;
+            }
+        }
+
+        .gp-hq-pulse {
+            animation: gpPulse 1.8s ease-out infinite;
+        }
+
+        @keyframes gpFlagBounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        .gp-flag-bounce {
+            animation: gpFlagBounce 0.4s ease;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style id="site-header-styles">
+        /* Centered nav + dropdown styles to match screenshot */
+        #site-header { pointer-events: auto; }
+        #site-header { overflow: visible; }
+        #site-header .site-nav { position: absolute; left: 50%; transform: translateX(-50%); overflow: visible; }
+        #site-header .site-nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; align-items: center; overflow: visible; }
+        #site-header .site-nav a { color: #ffffff; text-decoration: none; text-transform: uppercase; font-weight: 800; font-size: 13px; letter-spacing: 0.12em; white-space: nowrap; }
+        #site-header .site-nav a:hover { color: #9ef295; }
+        /* Products dropdown */
+        .nav-item { position: relative; overflow: visible; }
+        .nav-item > a { cursor: pointer; }
+        .assort-dropdown { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: #ffffff; color: #111827; border-radius: 8px; box-shadow: 0 10px 30px rgba(2,6,23,0.35); padding: 10px 8px; min-width: 220px; z-index: 9999; }
+        .assort-dropdown { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: #ffffff; color: #111827; border-radius: 8px; box-shadow: 0 10px 30px rgba(2,6,23,0.35); padding: 6px 0; min-width: 220px; z-index: 9999; }
+        #site-header .assort-dropdown a { display: block; padding: 12px 22px; color: #111827 !important; font-weight: 700; text-decoration: none; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; background: transparent !important; text-align: left; }
+        #site-header .assort-dropdown a:hover { background: #f3fbf5 !important; color: #9ef295 !important; }
+        #site-header .assort-dropdown a.active, #site-header .assort-dropdown a:focus { outline: none; background: #f3fbf5 !important; color: #9ef295 !important; }
+        .nav-item:hover .assort-dropdown,
+        .nav-item:focus-within .assort-dropdown { display: block; }
+        #products [id^="product-"] { scroll-margin-top: 96px; }
+        @media (max-width: 768px) {
+            #site-header .site-nav { position: static; transform: none; display: none; }
+            #site-header .mobile-toggle { display: block; }
+        }
+
+        .social-links {
+            position: fixed;
+            right: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            z-index: 60;
+        }
+
+        .social-links a {
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: rgba(13, 99, 27, 0.95);
+            color: #ffffff;
+            text-decoration: none;
+            box-shadow: 0 16px 28px rgba(0, 0, 0, 0.22);
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-2px);
+            background: #9ef295;
+            color: #0d3813;
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .social-links a i {
+            font-size: 18px;
+        }
+
+        @media (max-width: 1024px) {
+            .social-links { display: none; }
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface page-red">
+    <header id="site-header" class="fixed inset-x-0 top-0 z-50 bg-[#7e1a12] shadow-xl" style="background:#7e1a12!important;box-shadow:0 6px 18px rgba(0,0,0,0.12)!important;">
+        <div class="max-w-screen-2xl mx-auto relative px-6 py-4 flex items-center">
+            <a href="/" class="flex items-center gap-3 z-50">
+                <img src="assets/logo2.png" alt="Sam Agri" class="h-11 md:h-10 w-auto object-contain filter-none mix-blend-normal" style="z-index:60;" />
+            </a>
+
+            <nav class="site-nav z-40 hidden md:block">
+                <ul>
+                    <li style="display:inline-block; margin-right:28px;"><a href="/">Home</a></li>
+                    <li style="display:inline-block; margin-right:28px;"><a href="#about">About Us</a></li>
+                    <li class="nav-item" style="display:inline-block; margin-right:28px;">
+                        <a href="#products">Products <i class="fas fa-chevron-down" style="font-size:10px;margin-left:6px;"></i></a>
+                        <div class="assort-dropdown">
+                            <a href="#product-pomegranate-arils">Pomegranate Arils</a>
+                            <a href="#product-coconut-chunks">Coconut Chunks</a>
+                            <a href="#product-whole-fruit">Whole Fruit</a>
+                            <a href="#product-frozen-juice">Frozen Juice</a>
+                            <a href="#product-dried-arils">Dried Arils</a>
+                            <a href="#product-iqf-arils">IQF Arils</a>
+                            <a href="#product-pomegranate-wine">Pomegranate Wine</a>
+                        </div>
+                    </li>
+                    <li style="display:inline-block; margin-right:28px;"><a href="#infrastructure">Infrastructure</a></li>
+                    <li style="display:inline-block; margin-right:28px;"><a href="#global-presence">Global Presence</a></li>
+                    <li style="display:inline-block;"><a href="#contact">Contact Us</a></li>
+                </ul>
+            </nav>
+
+            <div class="ml-auto z-50 hidden md:block"></div>
+            <button class="mobile-toggle md:hidden text-white z-50" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+    <!-- Header Placeholder -->
+    <div id="header-placeholder"></div>
+
+    <main>
+        <!-- 1. Banner Section (Hero Video) -->
+        <section class="relative h-screen w-full flex items-center justify-center overflow-hidden bg-black">
+            <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover">
+                <source src="assets/Sam_agri_music_&_caption.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="relative z-10 text-center px-6 animate-in">
+                <h1
+                    class="text-[clamp(2.5rem,6vw,4.5rem)] font-serif font-bold text-white leading-tight tracking-tight mb-8">
+                    Pioneers in <br />
+                    <span class="text-[#9ef295]">Pomegranate Arils</span>
+                </h1>
+                <div class="w-24 h-1 bg-[#9ef295] mx-auto mb-12"></div>
+                <p class="text-white/60 font-sans tracking-[0.3em] uppercase text-xs">Integrated Excellence Since 1998
+                </p>
+            </div>
+            <div class="absolute bottom-12 left-1/2 -translate-x-1/2 text-white/30 animate-bounce">
+                <i class="fas fa-chevron-down text-2xl"></i>
+            </div>
+        </section>
+
+        <!-- 2. About Sam Agri -->
+        <section id="about" class="bg-white py-8 md:py-12 px-6 md:px-12 overflow-hidden relative">
+            <div class="max-w-screen-2xl mx-auto relative z-10 w-full">
+                <div
+                    class="mb-10 md:mb-14 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 border-b border-blue-200 pb-8">
+                    <div>
+                        <h2
+                            class="text-4xl md:text-7xl font-serif font-black text-primary uppercase tracking-tighter leading-none">
+                            About <span class="text-secondary ml-4">Sam Agri</span></h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-t border-blue-200">
+                    <div
+                        class="lg:row-span-2 flex flex-col items-center justify-center p-12 md:p-20 border-b lg:border-b-0 lg:border-r border-blue-200 bg-primary text-white group transition-all duration-700 hover:bg-secondary">
+                        <div class="relative">
+                            <h3
+                                class="text-8xl md:text-9xl font-serif font-black leading-none mb-4 group-hover:scale-105 transition-transform duration-700">
+                                25</h3>
+                            <div class="absolute -top-4 -right-4 w-12 h-12 border-t-2 border-r-2 border-white/20"></div>
+                            <div class="absolute -bottom-4 -left-4 w-12 h-12 border-b-2 border-l-2 border-white/20">
+                            </div>
+                        </div>
+                        <p class="text-2xl md:text-3xl font-bold uppercase tracking-tighter leading-tight text-center">
+                            Years of <br /> experience</p>
+                        <div class="w-12 h-1 bg-white/30 mt-8 group-hover:w-24 transition-all duration-700"></div>
+                    </div>
+                    <div
+                        class="p-12 text-center border-b md:border-r lg:border-r border-blue-200 group hover:bg-slate-50 transition-all duration-500">
+                        <h4
+                            class="text-4xl md:text-5xl font-serif font-black text-primary mb-3 uppercase tracking-tighter">
+                            2000+</h4>
+                        <p class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] mb-4">Acres of Global
+                            GAP</p>
+                    </div>
+                    <div
+                        class="p-12 text-center border-b lg:border-r border-blue-200 group hover:bg-slate-50 transition-all duration-500">
+                        <h4
+                            class="text-4xl md:text-5xl font-serif font-black text-primary mb-3 uppercase tracking-tighter">
+                            25+</h4>
+                        <p class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] mb-4">Countries of</p>
+                    </div>
+                    <div
+                        class="p-12 text-center border-b border-blue-200 group hover:bg-slate-50 transition-all duration-500">
+                        <h4
+                            class="text-4xl md:text-5xl font-serif font-black text-primary mb-3 uppercase tracking-tighter">
+                            4</h4>
+                        <p class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] mb-4">High Care</p>
+                    </div>
+                    <div
+                        class="p-12 text-center border-b md:border-b-0 md:border-r border-blue-200 group hover:bg-slate-50 transition-all duration-500">
+                        <h4
+                            class="text-4xl md:text-5xl font-serif font-black text-primary mb-3 uppercase tracking-tighter">
+                            10k+</h4>
+                        <p class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] mb-4">MTPA & Growing
+                        </p>
+                    </div>
+                    <div
+                        class="p-12 text-center border-b md:border-b-0 lg:border-r border-blue-200 group hover:bg-slate-50 transition-all duration-500">
+                        <h4
+                            class="text-3xl md:text-4xl font-serif font-black text-primary mb-3 uppercase tracking-tighter leading-none">
+                            165k <span class="text-lg">Sq.ft</span></h4>
+                        <p class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] mb-4">High Care
+                            Process</p>
+                    </div>
+                    <div
+                        class="p-12 text-center border-b md:border-b-0 border-blue-200 group hover:bg-slate-50 transition-all duration-500">
+                        <h4
+                            class="text-4xl md:text-5xl font-serif font-black text-primary mb-3 uppercase tracking-tighter">
+                            100%</h4>
+                        <p class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] mb-4">Sustainable</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. The Product -->
+        <section id="products" class="bg-black py-8 md:py-12 px-6 md:px-12 overflow-hidden">
+            <div class="max-w-screen-2xl mx-auto relative w-full">
+                <div class="mb-10 md:mb-14 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+                    <div>
+                        <h2
+                            class="text-4xl md:text-6xl font-serif font-black text-white uppercase tracking-tighter leading-none">
+                            The <span class="text-secondary">Product</span></h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border border-white/10">
+                    <a id="product-pomegranate-arils" href="pomegranate-arils.html"
+                        class="relative group lg:row-span-2 overflow-hidden h-[380px] lg:h-auto border-b lg:border-b-0 lg:border-r border-white/10">
+                        <img src="assets/magnific_closeup-of-glossy-pomegra_Iai6wvgtvE.png"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-70 group-hover:opacity-90"
+                            alt="Pomegranate Arils">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-8">
+                            <h4
+                                class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-2 drop-shadow-2xl">
+                                POMEGRANATE <br> <span
+                                    class="text-xl md:text-2xl opacity-60 font-sans font-light tracking-[0.4em]">ARILS</span>
+                            </h4>
+                        </div>
+                    </a>
+                    <a id="product-coconut-chunks" href="coconut-chunks.html"
+                        class="relative group overflow-hidden h-[240px] border-b md:border-r lg:border-r border-white/10">
+                        <img src="assets/magnific_bowl-filled-with-coconut-_VdwUS9UMMU.png"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-60 group-hover:opacity-80"
+                            alt="Coconut Chunks">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                            <h4
+                                class="text-xl md:text-2xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-1">
+                                COCONUT <br> <span
+                                    class="text-sm opacity-60 font-sans font-light tracking-[0.3em]">CHUNKS</span></h4>
+                        </div>
+                    </a>
+                    <a id="product-whole-fruit" href="whole-fruit.html"
+                        class="relative group overflow-hidden h-[240px] border-b lg:border-r border-white/10">
+                        <img src="assets/magnific_single-whole-pomegranate-_NZHFHDi6D9.png"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-60 group-hover:opacity-80"
+                            alt="Whole Fruit">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                            <h4
+                                class="text-xl md:text-2xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-1">
+                                WHOLE <br> <span
+                                    class="text-sm opacity-60 font-sans font-light tracking-[0.3em]">FRUIT</span></h4>
+                        </div>
+                    </a>
+                    <a id="product-frozen-juice" href="#" class="relative group overflow-hidden h-[240px] border-b border-white/10">
+                        <img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?q=80&w=800"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-50 group-hover:opacity-70"
+                            alt="Frozen Juice">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                            <h4
+                                class="text-xl md:text-2xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-1">
+                                FROZEN <br> <span
+                                    class="text-sm opacity-60 font-sans font-light tracking-[0.3em]">JUICE</span></h4>
+                        </div>
+                    </a>
+                    <a id="product-dried-arils" href="dried-arils.html"
+                        class="relative group overflow-hidden h-[240px] border-b md:border-b-0 md:border-r border-white/10">
+                        <img src="assets/pomogranatearils.jpg"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-50 group-hover:opacity-70"
+                            alt="Dried Arils">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                            <h4
+                                class="text-xl md:text-2xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-1">
+                                DRIED <br> <span
+                                    class="text-sm opacity-60 font-sans font-light tracking-[0.3em]">ARILS</span></h4>
+                        </div>
+                    </a>
+                    <a id="product-iqf-arils" href="iqf-arils.html"
+                        class="relative group overflow-hidden h-[240px] border-b md:border-b-0 lg:border-r border-white/10">
+                        <img src="assets/ivfarils.jpg"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-50 group-hover:opacity-70"
+                            alt="IQF Aril">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                            <h4
+                                class="text-xl md:text-2xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-1">
+                                IQF <br> <span
+                                    class="text-sm opacity-60 font-sans font-light tracking-[0.3em]">ARIL</span></h4>
+                        </div>
+                    </a>
+                    <a id="product-pomegranate-wine" href="#" class="relative group overflow-hidden h-[240px] border-b md:border-b-0 border-white/10">
+                        <img src="assets/pomogranatewine.png"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-50 group-hover:opacity-70"
+                            alt="Wine">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                            <h4
+                                class="text-xl md:text-2xl font-serif font-bold text-white uppercase tracking-tighter leading-none mb-1">
+                                POMEGRANATE <br> <span
+                                    class="text-sm opacity-60 font-sans font-light tracking-[0.3em]">WINE</span></h4>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+             4. GLOBAL PRESENCE — Interactive D3 World Map
+        ══════════════════════════════════════════════════ -->
+        <section id="global-presence" class="py-8 md:py-12 px-6 md:px-12 overflow-hidden" style="background:#03080f;">
+            <div class="max-w-screen-2xl mx-auto relative w-full">
+
+                <!-- Section Header -->
+                <div class="mb-10 md:mb-14 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 border-b pb-8"
+                    style="border-color:rgba(255,255,255,0.08);">
+                    <div>
+                        <h2
+                            class="text-4xl md:text-7xl font-serif font-black text-white uppercase tracking-tighter leading-none">
+                            Our Global <span style="color:#7e1a12;">Presence</span>
+                        </h2>
+                    </div>
+
+                </div>
+
+                <!-- ── Map Canvas ── -->
+                <div id="gp-map-wrap" class="relative w-full mb-10 md:mb-14 overflow-hidden"
+                    style="height:520px; background:linear-gradient(160deg,#040c1c 0%,#061225 100%);
+                            border-radius:2rem; border:1px solid rgba(255,255,255,0.07); box-shadow:inset 0 2px 40px rgba(0,0,0,0.6);">
+                    <img src="assets/world-map-complete-with-all-countries-free-png.webp" 
+                         alt="World Map" 
+                         class="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                         style="opacity: 0.35; padding: 2rem;" />
+                    <svg id="gp-world-map" style="width:100%;height:100%;display:block;position:relative;z-index:1;"></svg>
+
+
+
+                    <!-- ── Flight Status (top-right) ── -->
+                    <div id="gp-status-pill"
+                        class="absolute top-5 right-5 flex items-center gap-2 rounded-full px-4 py-2 z-20"
+                        style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);">
+                        <span id="gp-status-dot" class="w-2 h-2 rounded-full" style="background:#9ef295;"></span>
+                        <span id="gp-status-text"
+                            style="color:rgba(255,255,255,0.4);font-size:9px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;">
+                            India HQ
+                        </span>
+                    </div>
+
+                    <!-- Subtle grid overlay -->
+                    <div class="absolute inset-0 pointer-events-none" style="
+                        background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                                          linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+                        background-size: 60px 60px; border-radius:2rem;"></div>
+                </div>
+
+                <!-- ── Strategic Numbers ── -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-0" style="border-top:1px solid rgba(255,255,255,0.08);">
+                    <div class="text-center py-10 px-4" style="border-right:1px solid rgba(255,255,255,0.08);">
+                        <span class="block font-serif font-black mb-2 group-hover:scale-110 transition-transform"
+                            style="color:#7e1a12;font-size:clamp(2rem,4vw,3.5rem);">25+</span>
+                        <span
+                            style="color:rgba(255,255,255,0.25);font-size:10px;font-weight:800;letter-spacing:0.3em;text-transform:uppercase;">Trading
+                            Nations</span>
+                    </div>
+                    <div class="text-center py-10 px-4" style="border-right:1px solid rgba(255,255,255,0.08);">
+                        <span class="block font-serif font-black mb-2"
+                            style="color:#7e1a12;font-size:clamp(2rem,4vw,3.5rem);">15K</span>
+                        <span
+                            style="color:rgba(255,255,255,0.25);font-size:10px;font-weight:800;letter-spacing:0.3em;text-transform:uppercase;">Export
+                            Volume (MT)</span>
+                    </div>
+                    <div class="text-center py-10 px-4" style="border-right:1px solid rgba(255,255,255,0.08);">
+                        <span class="block font-serif font-black mb-2"
+                            style="color:#7e1a12;font-size:clamp(2rem,4vw,3.5rem);">05</span>
+                        <span
+                            style="color:rgba(255,255,255,0.25);font-size:10px;font-weight:800;letter-spacing:0.3em;text-transform:uppercase;">Global
+                            Hubs</span>
+                    </div>
+                    <div class="text-center py-10 px-4">
+                        <span class="block font-serif font-black mb-2"
+                            style="color:#7e1a12;font-size:clamp(2rem,4vw,3.5rem);">28+</span>
+                        <span
+                            style="color:rgba(255,255,255,0.25);font-size:10px;font-weight:800;letter-spacing:0.3em;text-transform:uppercase;">Years
+                            Experience</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════
+             5. Domestic Presence — Oval Gallery Edition
+        ═══════════════════════════════════════════════════════ -->
+
+        <!-- Oval card CSS -->
+        <style>
+            /* ── Base oval ── */
+            .dp-oval {
+                position: relative;
+                border-radius: 50%;
+                overflow: hidden;
+                flex-shrink: 0;
+                display: block;
+                text-decoration: none;
+                width: 195px;
+                height: 268px;
+                transition: transform 0.55s cubic-bezier(.2, 0, .2, 1), box-shadow 0.55s ease;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+            }
+
+            .dp-oval:hover {
+                transform: translateY(-12px) scale(1.06);
+                box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 45px rgba(13, 99, 27, 0.22);
+                z-index: 20;
+                position: relative;
+            }
+
+            /* Featured oval — same width for stagger math, taller for hierarchy */
+            .dp-oval.dp-featured {
+                height: 304px;
+            }
+
+            .dp-oval.dp-featured:hover {
+                box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 55px rgba(196, 152, 42, 0.28);
+            }
+
+            /* ── Image ── */
+            .dp-oval img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                opacity: 0.6;
+                transition: transform 1.2s ease, opacity 0.5s ease;
+            }
+
+            .dp-oval:hover img {
+                transform: scale(1.14);
+                opacity: 0.88;
+            }
+
+            /* ── Vignette overlay ── */
+            .dp-ov {
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(ellipse at 50% 35%, transparent 22%, rgba(0, 0, 0, 0.52) 100%),
+                    linear-gradient(to top, rgba(0, 0, 0, 0.97) 0%, rgba(0, 0, 0, 0.1) 52%, rgba(0, 0, 0, 0.05) 100%);
+            }
+
+            /* ── Border ring ── */
+            .dp-ring {
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                border: 1.5px solid rgba(255, 255, 255, 0.1);
+                transition: border-color 0.5s, box-shadow 0.5s;
+                pointer-events: none;
+            }
+
+            .dp-oval:hover .dp-ring {
+                border-color: rgba(158, 242, 149, 0.45);
+                box-shadow: inset 0 0 28px rgba(13, 99, 27, 0.12), 0 0 28px rgba(13, 99, 27, 0.18);
+            }
+
+            .dp-oval.dp-featured:hover .dp-ring {
+                border-color: rgba(196, 152, 42, 0.55);
+                box-shadow: inset 0 0 28px rgba(196, 152, 42, 0.14), 0 0 35px rgba(196, 152, 42, 0.22);
+            }
+
+            /* ── Text content ── */
+            .dp-txt {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-end;
+                text-align: center;
+                padding: 0 14px 26px;
+            }
+
+            .dp-name {
+                font-family: 'Outfit', sans-serif;
+                font-weight: 800;
+                font-size: 12.5px;
+                color: #fff;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                line-height: 1.15;
+                margin-bottom: 3px;
+                transition: transform 0.4s ease;
+            }
+
+            .dp-oval.dp-featured .dp-name {
+                font-size: 14px;
+            }
+
+            .dp-oval:hover .dp-name {
+                transform: translateY(-5px);
+            }
+
+            .dp-cat {
+                font-family: 'Outfit', sans-serif;
+                font-weight: 700;
+                font-size: 7px;
+                color: rgba(255, 255, 255, 0.28);
+                text-transform: uppercase;
+                letter-spacing: 0.32em;
+                transition: transform 0.4s ease;
+            }
+
+            .dp-oval:hover .dp-cat {
+                transform: translateY(-5px);
+            }
+
+            .dp-desc {
+                font-family: 'Outfit', sans-serif;
+                font-size: 9px;
+                color: rgba(255, 255, 255, 0.48);
+                line-height: 1.6;
+                max-width: 125px;
+                margin-top: 8px;
+                margin-bottom: 6px;
+                opacity: 0;
+                transform: translateY(10px);
+                transition: opacity 0.35s ease 0.05s, transform 0.35s ease 0.05s;
+            }
+
+            .dp-cta {
+                font-family: 'Outfit', sans-serif;
+                font-weight: 700;
+                font-size: 7.5px;
+                color: #9ef295;
+                text-transform: uppercase;
+                letter-spacing: 0.22em;
+                opacity: 0;
+                transform: translateY(7px);
+                transition: opacity 0.35s ease 0.12s, transform 0.35s ease 0.12s;
+            }
+
+            .dp-oval.dp-featured .dp-cta {
+                color: #c4982a;
+            }
+
+            .dp-oval:hover .dp-desc,
+            .dp-oval:hover .dp-cta {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* ── Cascade container ── */
+            .dp-cascade-wrap {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 20px;
+            }
+
+            /* ── Desktop: single cascading row ── */
+            @media (min-width: 1024px) {
+                .dp-oval {
+                    width: 165px;
+                    height: 305px;
+                }
+
+                .dp-oval.dp-featured {
+                    height: 375px;
+                }
+
+                .dp-cascade-wrap {
+                    flex-wrap: nowrap;
+                    align-items: flex-start;
+                    gap: clamp(14px, 1.6vw, 24px);
+                }
+
+                /* Each oval steps 28px lower than the previous */
+                .dp-s0 {
+                    margin-top: 0;
+                }
+
+                .dp-s1 {
+                    margin-top: 28px;
+                }
+
+                .dp-s2 {
+                    margin-top: 56px;
+                }
+
+                .dp-s3 {
+                    margin-top: 84px;
+                }
+
+                .dp-s4 {
+                    margin-top: 112px;
+                }
+
+                .dp-s5 {
+                    margin-top: 140px;
+                }
+
+                .dp-s6 {
+                    margin-top: 168px;
+                }
+            }
+
+            /* ── Tablet fallback ── */
+            @media (max-width: 1023px) {
+                .dp-oval {
+                    width: 160px;
+                    height: 235px;
+                }
+
+                .dp-oval.dp-featured {
+                    height: 265px;
+                }
+            }
+
+            @media (max-width: 767px) {
+                .dp-oval {
+                    width: 140px;
+                    height: 205px;
+                }
+
+                .dp-oval.dp-featured {
+                    height: 232px;
+                }
+
+                .dp-desc {
+                    font-size: 8.5px;
+                    max-width: 108px;
+                }
+            }
+
+            @media (max-width: 540px) {
+
+                .dp-oval,
+                .dp-oval.dp-featured {
+                    width: 128px;
+                    height: 182px;
+                }
+
+                .dp-name {
+                    font-size: 11px;
+                }
+
+                .dp-desc {
+                    display: none;
+                }
+            }
+        </style>
+
+        <section id="domestic" class="py-8 md:py-10 px-4 md:px-12 overflow-hidden relative" style="background:#070707;">
+
+            <!-- Atmospheric glow backdrop -->
+            <div class="absolute inset-0 pointer-events-none" style="
+                background:
+                    radial-gradient(ellipse 55% 45% at 12% 55%, rgba(13,99,27,0.06) 0%, transparent 65%),
+                    radial-gradient(ellipse 45% 50% at 88% 30%, rgba(126,26,18,0.05) 0%, transparent 65%),
+                    radial-gradient(ellipse 35% 40% at 50% 90%, rgba(196,152,42,0.03) 0%, transparent 65%);
+            "></div>
+
+            <div class="max-w-screen-2xl mx-auto relative z-10 w-full">
+
+                <!-- Header -->
+                <div class="mb-8 md:mb-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+                    <h2
+                        class="text-4xl md:text-6xl font-serif font-black text-white uppercase tracking-tighter leading-none">
+                        Domestic <span style="color:#9ef295;">Presence</span>
+                    </h2>
+                    <p
+                        style="color:rgba(255,255,255,0.18);font-size:10px;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;">
+                        7 Unique Verticals · Farm to Table
+                    </p>
+                </div>
+
+                <!-- ─── Oval Gallery — cascading single row on desktop ───
+                     Order: West-In-Avo → Ozar Tulip → Sam Berry → Sam's Delight
+                            → Sam Alpine → Sam's Wine → SIDVIN
+                     Each oval sits 28 px lower than the previous (dp-s0…dp-s6).
+                     On tablet/mobile the step classes have no effect → wraps naturally.
+                -->
+                <div class="dp-cascade-wrap">
+
+                    <!-- 1. West-In-Avo — tallest, amber glow, starts at top (s0) -->
+                    <a href="west-in-avo.html" class="dp-oval dp-featured dp-s0">
+                        <img src="assets/avocado.jpg" alt="West-In-Avo">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">West-In-Avo</div>
+                            <div class="dp-cat">Avocado</div>
+                            <div class="dp-desc">Premium Hass avocados, tree-ripened on our domestic farms.</div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                    <!-- 2. Ozar Tulip — just slightly below West-In-Avo (s1) -->
+                    <a href="#" class="dp-oval dp-s1">
+                        <img src="assets/tulip.jpg" alt="Ozar Tulip">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">Ozar Tulip</div>
+                            <div class="dp-cat">Floriculture</div>
+                            <div class="dp-desc">Exotic Dutch tulips from our premium flower cultivation farms.</div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                    <!-- 3. Sam Berry (s2) -->
+                    <a href="#" class="dp-oval dp-s2">
+                        <img src="assets/berries.jpg" alt="Sam Berry">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">Sam Berry</div>
+                            <div class="dp-cat">Berries</div>
+                            <div class="dp-desc">Locally sourced fresh berries and seasonal gift products.</div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                    <!-- 4. Sam's Delight (s3) -->
+                    <a href="#" class="dp-oval dp-s3">
+                        <img src="assets/almond.jpg" alt="Sam's Delight">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">Sam's Delight</div>
+                            <div class="dp-cat">Tropical</div>
+                            <div class="dp-desc">Premium papaya and exotic tropical farm delicacies.</div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                    <!-- 5. Sam Alpine (s4) -->
+                    <a href="#" class="dp-oval dp-s4">
+                        <img src="https://images.unsplash.com/photo-1498557850523-fd3d118b962e?q=80&w=800"
+                            alt="Sam Alpine">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">Sam Alpine</div>
+                            <div class="dp-cat">Blueberry</div>
+                            <div class="dp-desc">High-altitude blueberries with intense flavour and nutrition.</div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                    <!-- 6. Sam's Wine (s5) -->
+                    <a href="#" class="dp-oval dp-s5">
+                        <img src="https://samsfruitwines.com/images/rectanglesize7.png" alt="Sam's Wine">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">Sam's Wine</div>
+                            <div class="dp-cat">Winery</div>
+                            <div class="dp-desc">Artisanal fruit wines crafted from our finest pomegranate harvests.
+                            </div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                    <!-- 7. SIDVIN (s6 — lowest point) -->
+                    <a href="#" class="dp-oval dp-s6">
+                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800" alt="SIDVIN">
+                        <div class="dp-ov"></div>
+                        <div class="dp-ring"></div>
+                        <div class="dp-txt">
+                            <div class="dp-name">SIDVIN</div>
+                            <div class="dp-cat">Real Estate</div>
+                            <div class="dp-desc">Infrastructure and real estate powering agricultural growth.</div>
+                            <div class="dp-cta">Know More →</div>
+                        </div>
+                    </a>
+
+                </div><!-- /oval gallery -->
+            </div>
+        </section>
+
+
+        <!-- 6. Our Certifications -->
+        <section id="certifications"
+            class="bg-white py-8 md:py-12 px-6 md:px-12 overflow-hidden border-t border-zinc-100">
+            <div class="max-w-screen-2xl mx-auto relative w-full">
+                <div
+                    class="mb-10 md:mb-14 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 border-b border-zinc-100 pb-8">
+                    <div>
+                        <h2
+                            class="text-4xl md:text-7xl font-serif font-black text-primary uppercase tracking-tighter leading-none">
+                            Our <span class="text-secondary">Certifications</span></h2>
+                    </div>
+                </div>
+
+                <div
+                    class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 md:gap-12 items-center justify-items-center">
+                    <div class="group relative flex flex-col items-center w-full">
+                        <div
+                            class="bg-slate-50 p-6 rounded-3xl w-full flex items-center justify-center border border-zinc-100 group-hover:bg-white group-hover:shadow-xl transition-all duration-500">
+                            <img src="assets/brc-certificate-of-botanic-healthcare.jpg"
+                                class="h-20 md:h-28 object-contain grayscale-[50%] group-hover:grayscale-0 transition-all duration-500 hover:scale-105"
+                                alt="BRCGS">
+                        </div>
+                        <span
+                            class="mt-4 opacity-50 group-hover:opacity-100 text-[9px] font-bold text-primary tracking-widest transition-all duration-300">Food
+                            Safety</span>
+                    </div>
+                    <div class="group relative flex flex-col items-center w-full">
+                        <div
+                            class="bg-slate-50 p-6 rounded-3xl w-full flex items-center justify-center border border-zinc-100 group-hover:bg-white group-hover:shadow-xl transition-all duration-500">
+                            <img src="assets/global.jpg"
+                                class="h-16 md:h-24 object-contain grayscale-[50%] group-hover:grayscale-0 transition-all duration-500 hover:scale-105"
+                                alt="Global GAP">
+                        </div>
+                        <span
+                            class="mt-4 opacity-50 group-hover:opacity-100 text-[9px] font-bold text-primary tracking-widest transition-all duration-300">Agricultural
+                            Practice</span>
+                    </div>
+                    <div class="group relative flex flex-col items-center w-full">
+                        <div
+                            class="bg-slate-50 p-6 rounded-3xl w-full flex items-center justify-center border border-zinc-100 group-hover:bg-white group-hover:shadow-xl transition-all duration-500">
+                            <img src="assets/fssai.webp"
+                                class="h-20 md:h-28 object-contain grayscale-[50%] group-hover:grayscale-0 transition-all duration-500 hover:scale-105"
+                                alt="FSSAI">
+                        </div>
+                        <span
+                            class="mt-4 opacity-50 group-hover:opacity-100 text-[9px] font-bold text-primary tracking-widest transition-all duration-300">Food
+                            Authority</span>
+                    </div>
+                    <div class="group relative flex flex-col items-center w-full">
+                        <div
+                            class="bg-slate-50 p-6 rounded-3xl w-full flex items-center justify-center border border-zinc-100 group-hover:bg-white group-hover:shadow-xl transition-all duration-500">
+                            <img src="assets/iso.png"
+                                class="h-20 md:h-28 object-contain grayscale-[50%] group-hover:grayscale-0 transition-all duration-500 hover:scale-105"
+                                alt="ISO 22000">
+                        </div>
+                        <span
+                            class="mt-4 opacity-50 group-hover:opacity-100 text-[9px] font-bold text-primary tracking-widest transition-all duration-300">Management
+                            System</span>
+                    </div>
+                    <div class="group relative flex flex-col items-center w-full">
+                        <div
+                            class="bg-slate-50 p-6 rounded-3xl w-full flex items-center justify-center border border-zinc-100 group-hover:bg-white group-hover:shadow-xl transition-all duration-500">
+                            <img src="assets/smeta.png"
+                                class="h-16 md:h-20 object-contain grayscale-[50%] group-hover:grayscale-0 transition-all duration-500 hover:scale-105"
+                                alt="SMETA">
+                        </div>
+                        <span
+                            class="mt-4 opacity-50 group-hover:opacity-100 text-[9px] font-bold text-primary tracking-widest transition-all duration-300">Ethical
+                            Trade</span>
+                    </div>
+                    <div class="group relative flex flex-col items-center w-full">
+                        <div
+                            class="bg-slate-50 p-6 rounded-3xl w-full flex items-center justify-center border border-zinc-100 group-hover:bg-white group-hover:shadow-xl transition-all duration-500">
+                            <img src="assets/apeda.webp"
+                                class="h-16 md:h-20 object-contain grayscale-[50%] group-hover:grayscale-0 transition-all duration-500 hover:scale-105"
+                                alt="APEDA">
+                        </div>
+                        <span
+                            class="mt-4 opacity-50 group-hover:opacity-100 text-[9px] font-bold text-primary tracking-widest transition-all duration-300">Export
+                            Promotion</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="social-links" aria-label="Social media links">
+        <a href="https://www.facebook.com/SamAgriGroup/" target="_blank" rel="noreferrer noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/samagrigroup/" target="_blank" rel="noreferrer noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.linkedin.com/company/samagrigroup/?originalSubdomain=in" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a href="https://api.whatsapp.com/send/?phone=914027906577&text&type=phone_number&app_absent=0" target="_blank" rel="noreferrer noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    </div>
+
+    <!-- Footer Placeholder -->
+    <div id="footer-placeholder"></div>
+
+    <!-- ══════════════════════════════════════════════════
+         D3 + TopoJSON CDN — Interactive Map
+    ══════════════════════════════════════════════════ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+
+    <style>
+        @keyframes gpPulse2 {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.4);
+            }
+        }
+    </style>
+
+    <script>
+            /* ═══════════════════════════════════════════════════════════
+               SAM AGRI — GLOBAL PRESENCE INTERACTIVE MAP
+               Features:
+                 • D3 Natural Earth projection w/ TopoJSON countries
+                 • Animated airplane follows quadratic bezier arcs
+                 • Destination country highlights green on arrival
+                 • Flag badge + country info auto-update
+                 • Auto-cycles through all 9 export destinations
+            ═══════════════════════════════════════════════════════════ */
+            (function () {
+                'use strict';
+
+                /* ── Destination data ── */
+                const INDIA_HQ = {
+                    name: 'INDIA HQ',
+                    geo: [74.5, 18.9],   // Nashik region
+                    code: 'in',
+                    id: 356,
+                    desc: "Central hub for Sam Agri's global fresh produce logistics and sustainable agriculture."
+                };
+
+                const DESTINATIONS = [
+                    { name: 'USA', id: 840, geo: [-98, 38], code: 'us', desc: 'Premier market for our fresh pomegranate arils and whole-fruit exports.' },
+                    { name: 'UK', id: 826, geo: [-1.5, 52.5], code: 'gb', desc: 'Key distribution hub supplying premium fresh produce to major UK retailers.' },
+                    { name: 'NETHERLANDS', id: 528, geo: [5.3, 52.1], code: 'nl', desc: 'Strategic cold-chain gateway for our European fresh-produce logistics.' },
+                    { name: 'GERMANY', id: 276, geo: [10.4, 51.2], code: 'de', desc: 'High-demand market recognizing our BRC AA and Global GAP quality standards.' },
+                    { name: 'FRANCE', id: 250, geo: [2.3, 46.2], code: 'fr', desc: 'Retail and foodservice partnerships across the French premium segment.' },
+                    { name: 'SPAIN', id: 724, geo: [-3.7, 40.4], code: 'es', desc: 'Growing footprint in the Iberian Peninsula fresh-produce sector.' },
+                    { name: 'SAUDI ARABIA', id: 682, geo: [45.0, 24.0], code: 'sa', desc: 'Expanding presence across the GCC through premium grade pomegranate products.' },
+                    { name: 'UAE', id: 784, geo: [54.3, 24.0], code: 'ae', desc: 'Primary Middle East distribution hub for our fresh and processed range.' },
+                    { name: 'HONG KONG', id: 344, geo: [114.1, 22.3], code: 'hk', desc: 'Gateway to South-East Asian premium fresh produce markets.' },
+                ];
+
+                /* ── Colour palette ── */
+                const C = {
+                    ocean: '#040d1c',
+                    land: '#0c1e36',
+                    landStroke: '#162d4a',
+                    india: '#c4982a',
+                    highlight: '#0d631b',
+                    highlightFg: '#9ef295',
+                    trail: '#7e1a12',
+                    dot: '#7e1a12',
+                    dotActive: '#9ef295',
+                    plane: '#ffffff',
+                };
+
+                /* ── State ── */
+                let svg, projection, pathGen, worldData;
+                let rafId = null;
+                let destIdx = 0;
+                let prevDest = null;
+
+                /* ── Grab DOM refs ── */
+                const wrap = document.getElementById('gp-map-wrap');
+                const svgEl = document.getElementById('gp-world-map');
+                const panelName = document.getElementById('gp-dest-name');
+                const panelDesc = document.getElementById('gp-dest-desc');
+                const panelFlag = document.getElementById('gp-flag');
+                const statusTxt = document.getElementById('gp-status-text');
+                const statusDot = document.getElementById('gp-status-dot');
+
+                /* ══════════════════════════════════════════════
+                   SETUP — projection, size
+                ══════════════════════════════════════════════ */
+                function setup() {
+                    const W = wrap.offsetWidth;
+                    const H = wrap.offsetHeight;
+                    svgEl.setAttribute('width', W);
+                    svgEl.setAttribute('height', H);
+
+                    projection = d3.geoNaturalEarth1()
+                        .scale(W / 5.6)
+                        .translate([W / 2, H / 2]);
+
+                    pathGen = d3.geoPath().projection(projection);
+                }
+
+                /* ══════════════════════════════════════════════
+                   DRAW MAP
+                ══════════════════════════════════════════════ */
+                function drawMap(world) {
+                    svg = d3.select(svgEl);
+                    svg.selectAll('*').remove();
+
+                    const W = +svgEl.getAttribute('width');
+                    const H = +svgEl.getAttribute('height');
+
+                    /* ocean */
+                    svg.append('rect')
+                        .attr('width', W).attr('height', H)
+                        .attr('fill', C.ocean);
+
+                    /* graticule grid */
+                    const grat = d3.geoGraticule()();
+                    svg.append('path')
+                        .datum(grat)
+                        .attr('d', pathGen)
+                        .attr('fill', 'none')
+                        .attr('stroke', 'rgba(255,255,255,0.04)')
+                        .attr('stroke-width', 0.6);
+
+                    /* countries */
+                    const countries = topojson.feature(world, world.objects.countries);
+                    svg.append('g').attr('id', 'gp-countries')
+                        .selectAll('path')
+                        .data(countries.features)
+                        .join('path')
+                        .attr('class', 'gp-country')
+                        .attr('id', d => `gp-c-${d.id}`)
+                        .attr('d', pathGen)
+                        .attr('fill', C.land)
+                        .attr('stroke', C.landStroke)
+                        .attr('stroke-width', 0.4);
+
+                    /* country borders */
+                    const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+                    svg.append('path')
+                        .datum(borders)
+                        .attr('d', pathGen)
+                        .attr('fill', 'none')
+                        .attr('stroke', C.landStroke)
+                        .attr('stroke-width', 0.3);
+
+                    /* ── Layer order ── */
+                    svg.append('g').attr('id', 'gp-trails');
+                    svg.append('g').attr('id', 'gp-markers');
+                    svg.append('g').attr('id', 'gp-plane-g');
+
+                    /* ── India HQ marker ── */
+                    drawHQMarker();
+
+                    /* ── Destination dots ── */
+                    const mG = d3.select('#gp-markers');
+                    DESTINATIONS.forEach(d => {
+                        const px = projection(d.geo);
+                        if (!px) return;
+                        /* glow ring */
+                        mG.append('circle')
+                            .attr('cx', px[0]).attr('cy', px[1])
+                            .attr('r', 3)
+                            .attr('fill', 'none')
+                            .attr('stroke', C.dot)
+                            .attr('stroke-width', 1)
+                            .attr('opacity', 0.4)
+                            .attr('id', `gp-ring-${d.code}`);
+                        /* dot */
+                        mG.append('circle')
+                            .attr('cx', px[0]).attr('cy', px[1])
+                            .attr('r', 3.5)
+                            .attr('fill', C.dot)
+                            .attr('stroke', 'rgba(255,255,255,0.25)')
+                            .attr('stroke-width', 0.8)
+                            .attr('id', `gp-dot-${d.code}`);
+                        /* country label */
+                        mG.append('text')
+                            .attr('x', px[0] + 6)
+                            .attr('y', px[1] + 3)
+                            .attr('fill', 'rgba(255,255,255,0.25)')
+                            .attr('font-size', '7px')
+                            .attr('font-family', 'Outfit,sans-serif')
+                            .attr('font-weight', '700')
+                            .attr('letter-spacing', '0.08em')
+                            .text(d.name);
+                    });
+
+                    /* ── Plane icon ── */
+                    const planeG = d3.select('#gp-plane-g')
+                        .append('g')
+                        .attr('id', 'gp-plane')
+                        .attr('opacity', 0);
+
+                    /* Airplane shape — points right at scale 0 */
+                    planeG.append('path')
+                        .attr('d', [
+                            'M 0,-3.5',
+                            'L 9,0',
+                            'L 0,3.5',
+                            'L 1.5,0',
+                            'Z',
+                            'M -4,-1.8 L 0,0 L -4,1.8 Z',
+                            'M 3.5,-1.2 L 6.5,0 L 3.5,1.2 Z'
+                        ].join(' '))
+                        .attr('fill', C.plane)
+                        .attr('stroke', 'rgba(255,255,255,0.3)')
+                        .attr('stroke-width', 0.4);
+
+                    /* Plane glow */
+                    planeG.append('circle')
+                        .attr('r', 10)
+                        .attr('fill', 'rgba(255,255,255,0.06)')
+                        .attr('id', 'gp-plane-glow');
+                }
+
+                /* ── India HQ pulsing marker ── */
+                function drawHQMarker() {
+                    const px = projection(INDIA_HQ.geo);
+                    if (!px) return;
+                    const mG = d3.select('#gp-markers');
+
+                    /* pulsing ring (animated via rAF) */
+                    mG.append('circle')
+                        .attr('cx', px[0]).attr('cy', px[1])
+                        .attr('r', 8)
+                        .attr('fill', 'none')
+                        .attr('stroke', C.india)
+                        .attr('stroke-width', 1.2)
+                        .attr('id', 'gp-hq-pulse');
+
+                    /* solid dot */
+                    mG.append('circle')
+                        .attr('cx', px[0]).attr('cy', px[1])
+                        .attr('r', 5.5)
+                        .attr('fill', C.india)
+                        .attr('stroke', '#fff')
+                        .attr('stroke-width', 1.5);
+
+                    /* label */
+                    mG.append('text')
+                        .attr('x', px[0] + 10)
+                        .attr('y', px[1] + 4)
+                        .attr('fill', C.india)
+                        .attr('font-size', '9px')
+                        .attr('font-family', 'Outfit,sans-serif')
+                        .attr('font-weight', '800')
+                        .attr('letter-spacing', '0.12em')
+                        .text('INDIA HQ');
+
+                    /* animate pulse ring */
+                    let pulseT = 0;
+                    const pulseRing = d3.select('#gp-hq-pulse');
+                    (function pulseTick() {
+                        pulseT = (pulseT + 0.012) % 1;
+                        const r = 8 + pulseT * 18;
+                        const opc = (1 - pulseT) * 0.6;
+                        pulseRing.attr('r', r).attr('opacity', opc);
+                        requestAnimationFrame(pulseTick);
+                    })();
+                }
+
+                /* ══════════════════════════════════════════════
+                   COUNTRY HIGHLIGHT
+                ══════════════════════════════════════════════ */
+                function setCountryHighlight(id, on) {
+                    const el = d3.select(`#gp-c-${id}`);
+                    if (el.empty()) return;
+                    el.transition().duration(600)
+                        .attr('fill', on ? C.highlight : C.land)
+                        .attr('stroke', on ? C.highlightFg : C.landStroke)
+                        .attr('stroke-width', on ? 0.8 : 0.4);
+                }
+
+                /* ══════════════════════════════════════════════
+                   INFO PANEL UPDATE
+                ══════════════════════════════════════════════ */
+                function updatePanel(dest) {
+                    if (!panelName) return;
+                    panelName.style.opacity = '0';
+                    panelDesc.style.opacity = '0';
+                    panelFlag.style.opacity = '0';
+
+                    setTimeout(() => {
+                        panelName.textContent = dest.name;
+                        panelDesc.textContent = dest.desc;
+                        panelFlag.src = `https://flagcdn.com/w40/${dest.code}.png`;
+                        panelFlag.alt = dest.name;
+                        panelName.style.opacity = '1';
+                        panelDesc.style.opacity = '1';
+                        panelFlag.style.opacity = '1';
+                    }, 250);
+                }
+
+                function setStatus(text, flying) {
+                    if (!statusTxt) return;
+                    statusTxt.textContent = text;
+                    statusDot.style.background = flying ? '#f59e0b' : '#9ef295';
+                }
+
+                /* ══════════════════════════════════════════════
+                   BEZIER HELPERS
+                ══════════════════════════════════════════════ */
+                function bezierPt(t, p0, cp, p1) {
+                    const m = 1 - t;
+                    return [
+                        m * m * p0[0] + 2 * m * t * cp[0] + t * t * p1[0],
+                        m * m * p0[1] + 2 * m * t * cp[1] + t * t * p1[1]
+                    ];
+                }
+                function bezierTangent(t, p0, cp, p1) {
+                    const m = 1 - t;
+                    return [
+                        2 * m * (cp[0] - p0[0]) + 2 * t * (p1[0] - cp[0]),
+                        2 * m * (cp[1] - p0[1]) + 2 * t * (p1[1] - cp[1])
+                    ];
+                }
+                function controlPoint(p0, p1) {
+                    const mx = (p0[0] + p1[0]) / 2;
+                    const my = (p0[1] + p1[1]) / 2;
+                    const dx = p1[0] - p0[0];
+                    const dy = p1[1] - p0[1];
+                    const len = Math.sqrt(dx * dx + dy * dy);
+                    const arc = Math.min(len * 0.38, 130);
+                    /* perpendicular offset — always arc upward */
+                    return [mx + dy * (arc / len) * 0.25, my - Math.abs(dx) * (arc / len) * 0.55 - arc * 0.35];
+                }
+
+                /* ══════════════════════════════════════════════
+                   ANIMATE PLANE  origin → dest
+                ══════════════════════════════════════════════ */
+                function animateFlight(dest, onDone) {
+                    const p0 = projection(INDIA_HQ.geo);
+                    const p1 = projection(dest.geo);
+                    if (!p0 || !p1) { onDone(); return; }
+
+                    const cp = controlPoint(p0, p1);
+                    const dur = 2600 + Math.random() * 400;   // slight variance per route
+
+                    /* clear old trail */
+                    d3.select('#gp-trails').selectAll('*').remove();
+
+                    /* trail path element */
+                    const trail = d3.select('#gp-trails').append('path')
+                        .attr('fill', 'none')
+                        .attr('stroke', C.trail)
+                        .attr('stroke-width', 1.6)
+                        .attr('stroke-dasharray', '5,5')
+                        .attr('stroke-linecap', 'round')
+                        .attr('opacity', 0.55);
+
+                    /* make plane visible */
+                    const planeG = d3.select('#gp-plane').attr('opacity', 1);
+
+                    /* status */
+                    setStatus(`→ ${dest.name}`, true);
+                    updatePanel({ name: `En route to ${dest.name}`, code: dest.code, desc: `Dispatching fresh produce from India HQ to ${dest.name}…` });
+
+                    const t0 = performance.now();
+
+                    function tick(now) {
+                        const elapsed = now - t0;
+                        const rawT = Math.min(elapsed / dur, 1);
+                        const eT = d3.easeCubicInOut(rawT);   // smooth in/out
+
+                        /* plane position + angle */
+                        const pos = bezierPt(eT, p0, cp, p1);
+                        const tan = bezierTangent(eT, p0, cp, p1);
+                        const ang = Math.atan2(tan[1], tan[0]) * 180 / Math.PI;
+                        planeG.attr('transform', `translate(${pos[0]},${pos[1]}) rotate(${ang})`);
+
+                        /* build trail by sampling bezier up to current t */
+                        const steps = Math.max(2, Math.round(eT * 40));
+                        let d = `M${p0[0]},${p0[1]}`;
+                        for (let i = 1; i <= steps; i++) {
+                            const s = d3.easeCubicInOut(i / 40);
+                            const pt = bezierPt(s, p0, cp, p1);
+                            d += ` L${pt[0]},${pt[1]}`;
+                        }
+                        trail.attr('d', d);
+
+                        if (rawT < 1) {
+                            rafId = requestAnimationFrame(tick);
+                        } else {
+                            /* ── ARRIVED ── */
+                            planeG.attr('opacity', 0);
+                            setCountryHighlight(dest.id, true);
+                            updatePanel(dest);
+                            setStatus(dest.name, false);
+
+                            /* activate destination dot */
+                            d3.select(`#gp-dot-${dest.code}`)
+                                .attr('fill', C.dotActive)
+                                .attr('r', 7)
+                                .attr('stroke', '#fff')
+                                .attr('stroke-width', 1.5);
+                            d3.select(`#gp-ring-${dest.code}`)
+                                .attr('stroke', C.dotActive);
+
+                            /* linger 2.8 s then call done */
+                            setTimeout(onDone, 2800);
+                        }
+                    }
+                    rafId = requestAnimationFrame(tick);
+                }
+
+                /* ── Reset previous destination ── */
+                function resetDest(dest) {
+                    if (!dest) return;
+                    setCountryHighlight(dest.id, false);
+                    d3.select(`#gp-dot-${dest.code}`)
+                        .attr('fill', C.dot)
+                        .attr('r', 3.5)
+                        .attr('stroke', 'rgba(255,255,255,0.25)')
+                        .attr('stroke-width', 0.8);
+                    d3.select(`#gp-ring-${dest.code}`)
+                        .attr('stroke', C.dot);
+                }
+
+                /* ══════════════════════════════════════════════
+                   CYCLE CONTROLLER
+                ══════════════════════════════════════════════ */
+                function cycle() {
+                    const dest = DESTINATIONS[destIdx];
+                    animateFlight(dest, () => {
+                        const justDone = dest;
+                        destIdx = (destIdx + 1) % DESTINATIONS.length;
+                        /* brief pause between routes */
+                        setTimeout(() => {
+                            resetDest(justDone);
+                            d3.select('#gp-trails').selectAll('*').remove();
+                            cycle();
+                        }, 600);
+                    });
+                    prevDest = dest;
+                }
+
+                /* ══════════════════════════════════════════════
+                   INIT — fetch world data → draw → start
+                ══════════════════════════════════════════════ */
+                fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+                    .then(r => r.json())
+                    .then(world => {
+                        worldData = world;
+                        setup();
+                        drawMap(world);
+                        setTimeout(cycle, 1200);   // short delay before first flight
+                    })
+                    .catch(err => console.warn('Sam Agri map load error:', err));
+
+                /* ── Responsive resize ── */
+                let resizeTimer;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(() => {
+                        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                        if (!worldData) return;
+                        setup();
+                        drawMap(worldData);
+                        destIdx = 0;
+                        prevDest = null;
+                        setTimeout(cycle, 600);
+                    }, 320);
+                });
+
+            })();
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const productToggleLinks = document.querySelectorAll('.nav-item > a');
+                productToggleLinks.forEach(link => {
+                    link.addEventListener('click', event => {
+                        event.preventDefault();
+                        const dropdown = link.nextElementSibling;
+                        if (!dropdown) return;
+                        const isOpen = dropdown.style.display === 'block';
+                        document.querySelectorAll('.assort-dropdown').forEach(item => item.style.display = 'none');
+                        dropdown.style.display = isOpen ? 'none' : 'block';
+                    });
+                });
+
+                document.addEventListener('click', event => {
+                    if (!event.target.closest('.nav-item')) {
+                        document.querySelectorAll('.assort-dropdown').forEach(item => item.style.display = 'none');
+                    }
+                });
+            });
+
+    
+            // Force header colour on load (fallback for overrides/caching)
+            (function(){
+                try{
+                    const h = document.getElementById('site-header');
+                    if(h){
+                        h.style.setProperty('background', '#7e1a12', 'important');
+                        h.style.setProperty('box-shadow', '0 6px 18px rgba(0,0,0,0.12)', 'important');
+                    }
+                }catch(e){console.warn('header enforce failed', e)}
+            })();
+
+</body>
+
+</html>

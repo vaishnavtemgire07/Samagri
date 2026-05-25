@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Sam Agri | Pioneers in Fresh Produce Excellence</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0d631b",
+                        secondary: "#7e1a12",
+                        surface: "#fefefe",
+                        "on-surface": "#1a1c18",
+                        "primary-container": "#9ef295",
+                        "secondary-container": "#ffdad5",
+                        "primary-fixed": "#83d57c",
+                        "surface-container-low": "#f4f4f0",
+                        "surface-container-lowest": "#ffffff"
+                    },
+                    fontFamily: {
+                        serif: ["Outfit", "sans-serif"],
+                        sans: ["Outfit", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInScale 0.8s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .font-serif {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* ── Global Presence map styles ── */
+        #gp-world-map {
+            display: block;
+        }
+
+        .gp-country {
+            transition: fill 0.5s ease, stroke 0.4s ease;
+            cursor: default;
+        }
+
+        .gp-country.highlighted {
+            filter: drop-shadow(0 0 8px #9ef295);
+        }
+
+        #gp-dest-name,
+        #gp-dest-desc {
+            transition: opacity 0.3s ease;
+        }
+
+        @keyframes gpPulse {
+            0% {
+                r: 8;
+                opacity: 0.6;
+            }
+
+            100% {
+                r: 22;
+                opacity: 0;
+            }
+        }
+
+        .gp-hq-pulse {
+            animation: gpPulse 1.8s ease-out infinite;
+        }
+
+        @keyframes gpFlagBounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        .gp-flag-bounce {
+            animation: gpFlagBounce 0.4s ease;
+        }
+
+        @keyframes gpPulse2 {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.4);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style id="site-header-styles">
+        /* Centered nav + dropdown styles to match screenshot */
+        #site-header { pointer-events: auto; background: #7e1a12 !important; box-shadow: 0 6px 18px rgba(0,0,0,0.12) !important; }
+        #site-header .site-nav { position: absolute; left: 50%; transform: translateX(-50%); }
+        #site-header .site-nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; align-items: center; }
+        #site-header .site-nav a { color: #ffffff; text-decoration: none; text-transform: uppercase; font-weight: 800; font-size: 13px; letter-spacing: 0.12em; white-space: nowrap; }
+        #site-header .site-nav a:hover { color: #9ef295; }
+        .nav-item { position: relative; }
+        .assort-dropdown { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: #ffffff; color: #111827; border-radius: 8px; box-shadow: 0 10px 30px rgba(2,6,23,0.35); padding: 10px 8px; min-width: 200px; }
+        .assort-dropdown { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: #ffffff; color: #111827; border-radius: 8px; box-shadow: 0 10px 30px rgba(2,6,23,0.35); padding: 6px 0; min-width: 200px; z-index: 9999; }
+        #site-header .assort-dropdown a { display: block; padding: 12px 20px; color: #111827 !important; font-weight: 700; text-decoration: none; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; background: transparent !important; text-align: left; }
+        #site-header .assort-dropdown a:hover { background: #f3fbf5 !important; color: #9ef295 !important; }
+        #site-header .assort-dropdown a.active, #site-header .assort-dropdown a:focus { outline: none; background: #f3fbf5 !important; color: #9ef295 !important; }
+        .nav-item:hover .assort-dropdown { display: block; }
+        @media (max-width: 768px) {
+            #site-header .site-nav { position: static; transform: none; display: none; }
+            #site-header .mobile-toggle { display: block; }
+        }
+    </style>
+    <!-- D3 + TopoJSON CDN — Interactive Map -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+</head>
+
+<body class="bg-surface text-on-surface page-red">
+    <header id="site-header" class="fixed inset-x-0 top-0 z-50 bg-[#7e1a12] shadow-xl" style="background:#7e1a12!important;box-shadow:0 6px 18px rgba(0,0,0,0.12)!important;">
+        <div class="max-w-screen-2xl mx-auto relative px-6 py-4 flex items-center">
+            <a href="/" class="flex items-center gap-3 z-50">
+                <img src="assets/logo2.png" alt="Sam Agri" class="h-11 md:h-10 w-auto object-contain filter-none mix-blend-normal" style="z-index:60;" />
+            </a>
+
+            <nav class="site-nav z-40 hidden md:block">
+                <ul>
+                    <li style="display:inline-block; margin-right:28px;"><a href="/">Home</a></li>
+                    <li style="display:inline-block; margin-right:28px;"><a href="#about">About Us</a></li>
+                    <li class="nav-item" style="display:inline-block; margin-right:28px;">
+                        <a href="#products">Products <i class="fas fa-chevron-down" style="font-size:10px;margin-left:6px;"></i></a>
+                        <div class="assort-dropdown">
+                            <a href="pomegranate-arils.html">Pomegranate Arils</a>
+                            <a href="coconut-chunks.html">Coconut Chunks</a>
+                            <a href="dried-arils.html">Dried Arils</a>
+                            <a href="whole-fruit.html">Pomegranate Fruit</a>
+                            <a href="iqf-arils.html">IQF Aril</a>
+                        </div>
+                    </li>
+                    <li style="display:inline-block; margin-right:28px;"><a href="#infrastructure">Infrastructure</a></li>
+                    <li style="display:inline-block; margin-right:28px;"><a href="#global-presence">Global Presence</a></li>
+                    <li style="display:inline-block;"><a href="#contact">Contact Us</a></li>
+                </ul>
+            </nav>
+
+            <div class="ml-auto z-50 hidden md:block"></div>
+            <button class="mobile-toggle md:hidden text-white z-50" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+            <script>
+                try{
+                    const h = document.getElementById('site-header');
+                    if(h){
+                        h.style.setProperty('background', '#7e1a12', 'important');
+                        h.style.setProperty('box-shadow', '0 6px 18px rgba(0,0,0,0.12)', 'important');
+                    }
+                }catch(e){console.warn('header enforce failed', e)}
+            </script>
+</body>
+
+</html>
